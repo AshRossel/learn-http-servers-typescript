@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 
-import { respondWithJSON, respondWithError } from "./json.js";
+import { respondWithJSON } from "./json.js";
 
 export function handlerChirpsValidate(req: Request, res: Response) {
   interface Parameters {
@@ -11,8 +11,7 @@ export function handlerChirpsValidate(req: Request, res: Response) {
 
   const maxChirpLength = 140;
   if (params.body.length > maxChirpLength) {
-    respondWithError(res, 400, "Chirp is too long");
-    return;
+    throw new Error("Chirp is too long");
   }
 
   const words = params.body.split(" ");
