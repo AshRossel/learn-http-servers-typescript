@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 
 import { respondWithJSON, respondWithError } from "./json.js";
 
-export async function handlerChirpsValidate(req: Request, res: Response) {
+export function handlerChirpsValidate(req: Request, res: Response) {
   interface Parameters {
     body: string;
   }
