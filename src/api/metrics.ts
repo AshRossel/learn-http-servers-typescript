@@ -8,7 +8,7 @@ export function handlerMetrics(req: Request, res: Response) {
   <html>
     <body>
       <h1>Welcome, Chirpy Admin</h1>
-      <p>Chirpy has been visited ${config.fileServerHits} times!</p>
+      <p>Chirpy has been visited ${config.api.fileServerHits} times!</p>
     </body>
   </html>
   `

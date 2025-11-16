@@ -8,9 +8,15 @@ import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import { handlerChirpsValidate } from "./api/chrips.js";
 import { errorMiddleWare } from "./api/middleware.js";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { config } from "./config.js";
+import postgres from "postgres";
+
+const migrationClient = postgres(config.db.url, { max: 1 });
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
 
 const app = express();
-const PORT = 8080;
 
 app.use(middlewareLogResponse);
 app.use(express.json());
@@ -24,6 +30,6 @@ app.post("/api/validate_chirp", handlerChirpsValidate);
 
 app.use(errorMiddleWare);
 
-app.listen(PORT, () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
+app.listen(config.api.port, () => {
+  console.log(`Server is running at http://localhost:${config.api.port}`);
 });
