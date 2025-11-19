@@ -12,6 +12,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { config } from "./config.js";
 import postgres from "postgres";
+import { handlerUsersCreate } from "./api/users.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -27,6 +28,7 @@ app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 
 app.post("/api/validate_chirp", handlerChirpsValidate);
+app.post("/api/users", handlerUsersCreate);
 
 app.use(errorMiddleWare);
 
