@@ -6,7 +6,7 @@ import {
 } from "./api/middleware.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
-import { handlerChirpsValidate } from "./api/chrips.js";
+import { handlerChirpsCreate} from "./api/chrips.js";
 import { errorMiddleWare } from "./api/middleware.js";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -27,7 +27,7 @@ app.get("/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 
-app.post("/api/validate_chirp", handlerChirpsValidate);
+app.post("/api/chirps", handlerChirpsCreate);
 app.post("/api/users", handlerUsersCreate);
 
 app.use(errorMiddleWare);
