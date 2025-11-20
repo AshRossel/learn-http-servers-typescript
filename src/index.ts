@@ -6,7 +6,11 @@ import {
 } from "./api/middleware.js";
 import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
-import { handlerChirpsCreate, handlerChirpsRetrieve } from "./api/chrips.js";
+import {
+  handlerChirpsCreate,
+  handlerChirpsGet,
+  handlerChirpsRetrieve,
+} from "./api/chrips.js";
 import { errorMiddleWare } from "./api/middleware.js";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -30,6 +34,7 @@ app.post("/admin/reset", handlerReset);
 app.post("/api/chirps", handlerChirpsCreate);
 app.post("/api/users", handlerUsersCreate);
 app.get("/api/chirps", handlerChirpsRetrieve);
+app.get("/api/chirps/:chirpId", handlerChirpsGet);
 
 app.use(errorMiddleWare);
 
