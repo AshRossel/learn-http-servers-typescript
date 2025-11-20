@@ -13,3 +13,4 @@ export async function createUser(user: NewUser) {
 export async function reset() {
   await db.delete(users);
 }
+

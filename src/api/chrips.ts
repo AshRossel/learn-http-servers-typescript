@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { createChirp } from "../db/queries/chirps.js";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError } from "./errors.js";
+import { getChirps } from "../db/queries/chirps.js";
 
 export async function handlerChirpsCreate(req: Request, res: Response) {
   interface Parameters {
@@ -39,4 +40,9 @@ function getCleanedBody(body: string, badWords: string[]) {
   }
   const cleaned = words.join(" ");
   return cleaned;
+}
+
+export async function handlerChirpsRetrieve(_: Request, res: Response) {
+  const chirps = await getChirps();
+  respondWithJSON(res, 200, chirps);
 }
