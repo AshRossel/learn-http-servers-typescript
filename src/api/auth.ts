@@ -1,16 +1,20 @@
 import { getUserByEmail } from "../db/queries/users.js";
-import { checkPasswordHash } from "../auth.js";
+import { checkPasswordHash, makeRefreshToken } from "../auth.js";
 import { respondWithJSON } from "./json.js";
 import { UserNotAuthenticatedError } from "./errors.js";
 import type { Request, Response } from "express";
 import type { UserResponse } from "./users.js";
 import { config } from "../config.js";
 import { makeJWT } from "../auth.js";
+import { saveRefreshToken } from "../db/queries/refresh.js";
+import { userForRefreshToken, revokeRefreshToken } from "../db/queries/refresh.js";
+import { getBearerToken } from "../auth.js";
+
 
 type LoginResponse = UserResponse & {
   token: string;
+  refreshToken: string;
 };
-
 
 export async function handlerLogin(req: Request, res: Response) {
   type parameters = {
@@ -36,12 +40,18 @@ export async function handlerLogin(req: Request, res: Response) {
     throw new UserNotAuthenticatedError("Invalid email or password");
   }
 
-  let expiresIn = config.jwt.tokenDuration;
-  if (params.expiresInSeconds && !(params.expiresInSeconds > config.jwt.tokenDuration)) {
-    expiresIn = params.expiresInSeconds;
+  const accessToken = makeJWT(
+    user.id,
+    config.jwt.tokenDuration,
+    config.jwt.privateKey
+  );
+
+  const refreshToken = makeRefreshToken();
+  const isSaved = saveRefreshToken(user.id, refreshToken);
+  if (!isSaved) {
+    throw new UserNotAuthenticatedError("Couldn't save refresh token");
   }
 
-  const accessToken = makeJWT(user.id, expiresIn, config.jwt.privateKey);
 
   respondWithJSON(res, 200, {
     id: user.id,
@@ -49,5 +59,36 @@ export async function handlerLogin(req: Request, res: Response) {
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     token: accessToken,
+    refreshToken: refreshToken,
   } satisfies LoginResponse);
+}
+
+export async function handlerRefresh(req: Request, res: Response) {
+  let refreshToken = getBearerToken(req);
+
+  const result = await userForRefreshToken(refreshToken);
+  if (!result) {
+    throw new UserNotAuthenticatedError("invalid refresh token");
+  }
+
+  const user = result.user;
+  const accessToken = makeJWT(
+    user.id,
+    config.jwt.tokenDuration,
+    config.jwt.privateKey,
+  );
+
+  type response = {
+    token: string;
+  };
+
+  respondWithJSON(res, 200, {
+    token: accessToken,
+  } satisfies response);
+}
+
+export async function handlerRevoke(req: Request, res: Response) {
+  const refreshToken = getBearerToken(req);
+  await revokeRefreshToken(refreshToken);
+  res.status(204).send();
 }
