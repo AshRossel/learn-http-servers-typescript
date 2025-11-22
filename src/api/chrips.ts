@@ -1,7 +1,12 @@
 import type { Request, Response } from "express";
-import { createChirp, getChirp, getChirps } from "../db/queries/chirps.js";
+import {
+  createChirp,
+  deleteChirp,
+  getChirp,
+  getChirps,
+} from "../db/queries/chirps.js";
 import { respondWithJSON } from "./json.js";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { BadRequestError, NotFoundError, UserForbiddenError, UserNotAuthenticatedError } from "./errors.js";
 import { getBearerToken, validateJWT } from "../auth.js";
 import { config } from "../config.js";
 
@@ -59,4 +64,27 @@ export async function handlerChirpsGet(req: Request, res: Response) {
   }
 
   respondWithJSON(res, 200, chirp);
+}
+
+export async function handlerChirpsDelete(req: Request, res: Response) {
+  const { chirpId } = req.params;
+
+  const token = getBearerToken(req);
+  const userId = validateJWT(token, config.jwt.publicKey);
+  const chirp = await getChirp(chirpId);
+
+  if (!chirp) {
+    throw new NotFoundError(`Chirp with chirpId: ${chirpId} not found`);
+  }
+
+  if (chirp.userId !== userId) {
+    throw new UserForbiddenError("You are not authorized to delete this chirp");
+  }
+
+  const isDeleted = await deleteChirp(chirpId);
+  if (!isDeleted) {
+    throw new Error("Could not delete chirp");
+  }
+
+  res.status(204).send();
 }

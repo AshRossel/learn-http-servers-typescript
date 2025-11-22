@@ -8,6 +8,7 @@ import { handlerMetrics } from "./api/metrics.js";
 import { handlerReset } from "./api/reset.js";
 import {
   handlerChirpsCreate,
+  handlerChirpsDelete,
   handlerChirpsGet,
   handlerChirpsRetrieve,
 } from "./api/chrips.js";
@@ -44,6 +45,8 @@ app.post("/api/login", handlerLogin);
 app.post("/api/refresh", handlerRefresh);
 
 app.post("/api/revoke", handlerRevoke);
+
+app.delete("/api/chirps/:chirpId", handlerChirpsDelete);
 
 app.use(errorMiddleWare);
 
