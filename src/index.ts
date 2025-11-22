@@ -16,7 +16,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { config } from "./config.js";
 import postgres from "postgres";
-import { handlerUsersCreate } from "./api/users.js";
+import { handlerUsersCreate, handlerUsersUpdate } from "./api/users.js";
 import { handlerLogin, handlerRefresh, handlerRevoke } from "./api/auth.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
@@ -33,6 +33,7 @@ app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 
 app.post("/api/users", handlerUsersCreate);
+app.put("/api/users", handlerUsersUpdate)
 
 app.get("/api/chirps", handlerChirpsRetrieve);
 app.get("/api/chirps/:chirpId", handlerChirpsGet);
