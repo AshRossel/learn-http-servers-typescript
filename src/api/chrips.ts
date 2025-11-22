@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import { createChirp, getChirp, getChirps } from "../db/queries/chirps.js";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError, NotFoundError } from "./errors.js";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js";
 
 export async function handlerChirpsCreate(req: Request, res: Response) {
   interface Parameters {
@@ -10,9 +12,11 @@ export async function handlerChirpsCreate(req: Request, res: Response) {
   }
 
   let params: Parameters = req.body;
+  const token = getBearerToken(req);
+  const userId = validateJWT(token, config.jwt.publicKey);
 
   const cleanedBody = validateChirp(params.body);
-  const chirp = await createChirp({ body: cleanedBody, userId: params.userId });
+  const chirp = await createChirp({ body: cleanedBody, userId: userId });
 
   respondWithJSON(res, 201, chirp);
 }

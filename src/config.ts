@@ -3,6 +3,7 @@ import { MigrationConfig } from "drizzle-orm/migrator";
 type Config = {
   api: APIConfig;
   db: DBConfig;
+  jwt: JWTConfig;
 };
 
 type APIConfig = {
@@ -14,6 +15,13 @@ type APIConfig = {
 type DBConfig = {
   url: string;
   migrationConfig: MigrationConfig;
+};
+
+type JWTConfig = {
+  privateKey: string;
+  publicKey: string;
+  issuer: string;
+  tokenDuration: number;
 };
 
 process.loadEnvFile();
@@ -38,6 +46,12 @@ export const config: Config = {
   },
   db: {
     url: envOrThrow("DB_URL"),
-    migrationConfig: migrationConfig
+    migrationConfig: migrationConfig,
+  },
+  jwt: {
+    privateKey: envOrThrow("JWT_PRIVATE_KEY"),
+    publicKey: envOrThrow("JWT_PUBLIC_KEY"),
+    issuer: "chirpy",
+    tokenDuration: 60 * 60,
   },
 };
