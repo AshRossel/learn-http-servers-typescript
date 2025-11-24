@@ -10,6 +10,7 @@ type APIConfig = {
   fileServerHits: number;
   port: number;
   platform: string;
+  polkaApiKey: string;
 };
 
 type DBConfig = {
@@ -44,6 +45,7 @@ export const config: Config = {
     fileServerHits: 0,
     port: Number(envOrThrow("PORT")),
     platform: envOrThrow("PLATFORM"),
+    polkaApiKey: envOrThrow("POLKA_API_KEY"),
   },
   db: {
     url: envOrThrow("DB_URL"),
@@ -54,6 +56,6 @@ export const config: Config = {
     publicKey: envOrThrow("JWT_PUBLIC_KEY"),
     issuer: "chirpy",
     tokenDuration: 60 * 60, // Em horas porque o jwt.sign espera o número em segundos
-    refreshTokenDuration: 60 * 60 * 24 * 60 * 1000 // Aqui é nós mesmos que controla, então será 60d em ms
+    refreshTokenDuration: 60 * 60 * 24 * 60 * 1000, // Aqui é nós mesmos que controla, então será 60d em ms
   },
 };
