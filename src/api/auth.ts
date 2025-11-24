@@ -7,9 +7,11 @@ import type { UserResponse } from "./users.js";
 import { config } from "../config.js";
 import { makeJWT } from "../auth.js";
 import { saveRefreshToken } from "../db/queries/refresh.js";
-import { userForRefreshToken, revokeRefreshToken } from "../db/queries/refresh.js";
+import {
+  userForRefreshToken,
+  revokeRefreshToken,
+} from "../db/queries/refresh.js";
 import { getBearerToken } from "../auth.js";
-
 
 type LoginResponse = UserResponse & {
   token: string;
@@ -52,12 +54,12 @@ export async function handlerLogin(req: Request, res: Response) {
     throw new UserNotAuthenticatedError("Couldn't save refresh token");
   }
 
-
   respondWithJSON(res, 200, {
     id: user.id,
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+    isChirpyRed: user.isChirpyRed,
     token: accessToken,
     refreshToken: refreshToken,
   } satisfies LoginResponse);
@@ -75,7 +77,7 @@ export async function handlerRefresh(req: Request, res: Response) {
   const accessToken = makeJWT(
     user.id,
     config.jwt.tokenDuration,
-    config.jwt.privateKey,
+    config.jwt.privateKey
   );
 
   type response = {

@@ -19,6 +19,7 @@ import { config } from "./config.js";
 import postgres from "postgres";
 import { handlerUsersCreate, handlerUsersUpdate } from "./api/users.js";
 import { handlerLogin, handlerRefresh, handlerRevoke } from "./api/auth.js";
+import { handlerWebhook } from "./api/webhooks.js";
 
 const migrationClient = postgres(config.db.url, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -47,6 +48,8 @@ app.post("/api/refresh", handlerRefresh);
 app.post("/api/revoke", handlerRevoke);
 
 app.delete("/api/chirps/:chirpId", handlerChirpsDelete);
+
+app.post("/api/polka/webhooks", handlerWebhook);
 
 app.use(errorMiddleWare);
 
