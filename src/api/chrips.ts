@@ -64,9 +64,23 @@ export async function handlerChirpsRetrieve(req: Request, res: Response) {
     authorId = authorIdQuery;
   }
 
+  let sortDirection = "asc";
+  let sortDirectionQuery = req.query.sort;
+  if (sortDirectionQuery === "desc") {
+    sortDirection = "desc";
+  }
+
   const filteredChirps = chirps.filter(
     (chirp) => chirp.userId === authorId || authorId === ""
   );
+
+  filteredChirps.sort((a, b) => {
+    if (sortDirection === "asc") {
+      return a.createdAt.getTime() - b.createdAt.getTime();
+    } else {
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    }
+  });
 
   respondWithJSON(res, 200, filteredChirps);
 }
